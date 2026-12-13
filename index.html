@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Placar e classificação</title>
+<meta name="claude:search" content="Página de placar e classificação semanal de uma liga de fantasy basketball com três divisões (Alfa, Bravo e Charlie). Permite escolher a divisão e a rodada para ver a classificação acumulada, os confrontos com pontuação e os três melhores jogadores de cada time. Cartões com tema claro e escuro, pensada para abrir no celular. Também chamada de scoreboard ou tabela da liga.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#eef2f6;--card:#fff;--ink:#14202e;--mute:#5d6e82;--line:#d9e1ea;--accent:#1f5fbf;--on:#fff;--win:#0f7a4d;--chip:#e2e9f2;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1621;--card:#162231;--ink:#e8eef5;--mute:#93a4b8;--line:#25364a;--accent:#4f8ff0;--on:#06101c;--win:#3ccf91;--chip:#1d2c3f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1621;--card:#162231;--ink:#e8eef5;--mute:#93a4b8;--line:#25364a;--accent:#4f8ff0;--on:#06101c;--win:#3ccf91;--chip:#1d2c3f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:0 0 2px;letter-spacing:-.01em}
+h2{font-size:1.05rem;margin:24px 0 10px}
+.sub{color:var(--mute);margin:0 0 14px;font-size:.9rem}
+.aviso{background:var(--chip);border-radius:8px;padding:8px 12px;font-size:.85rem;margin:0 0 16px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;white-space:nowrap}
+button.on{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:600}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:flex;gap:6px;margin-bottom:10px}
+.seg button{flex:1}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line)}
+th{font-weight:600;color:var(--mute);font-size:.85rem}
+th:first-child,td:first-child{text-align:left;color:var(--mute)}
+th:nth-child(2),td:nth-child(2){text-align:left;width:100%;color:var(--ink);font-weight:600}
+tbody tr:last-child td{border-bottom:0}
+.jogo{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:12px;overflow:hidden}
+.lado{padding:12px 14px}
+.lado+.lado{border-top:1px solid var(--line)}
+.venc{box-shadow:inset 4px 0 0 var(--win)}
+.linha{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.nome{font-weight:600}
+.pts{font-size:1.6rem;font-variant-numeric:tabular-nums;color:var(--mute);font-weight:500}
+.venc .pts{color:var(--win);font-weight:800}
+ul{list-style:none;margin:8px 0 0;padding:0;color:var(--mute);font-size:.88rem}
+li{display:flex;justify-content:space-between;padding:2px 0;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<main>
+  <h1>Placar e classificação</h1>
+  <p class="sub" id="atualizado"></p>
+  <nav class="seg" id="divs" aria-label="Divisão"></nav>
+  <nav class="chips" id="rodadas" aria-label="Rodada"></nav>
+  <section><h2 id="tClass"></h2><div class="scroll"><table id="tab"></table></div></section>
+  <section><h2 id="tConf"></h2><div id="conf"></div></section>
+</main>
+<script>
+/* Cada confronto: [[time, pontos, [[jogador, pontos] x3]], [time, pontos, [...]]]
+   A classificação é calculada aqui no navegador a partir dos confrontos. */
+const DATA={"atualizado":"13/12/2026","divisoes":{"Alfa":{"rodadas":{"1":[[["JAU BENGALS",793.5,[]],["SAF Lakers de Hinson",717.25,[]],1],[["CLEVAND LAKERS MIAMI ",775,[]],["Sociedade Esportiva Utah Jazz",854,[]],2],[["Space City Br",925.5,[]],["Mavericks Dallas Kings",913,[]],3],[["Houston Foguetes",907,[]],["Marcus's Monstrous Team",914,[]],4],[["Matheus's das Montanhans Team",868,[]],["Baltimore Bogaloos",881,[]],5],[["SAF BLAKE HINSON",497.75,[]],["Jung vai te aniquilar ",764.75,[]],6],[["IBS Basketball Team",965.5,[]],["Houston Lunar Fury",941.75,[]],7],[["Gigantes da Colina",890.75,[]],["Everglades Gators",829,[]],8]],"2":[[["Everglades Gators",1056.5,[]],["Houston Lunar Fury",1066.25,[]],9],[["IBS Basketball Team",947,[]],["Gigantes da Colina",1045,[]],10],[["Matheus's das Montanhans Team",1054.5,[]],["SAF BLAKE HINSON",691.5,[]],11],[["Baltimore Bogaloos",1013.25,[]],["Jung vai te aniquilar ",1189,[]],12],[["Marcus's Monstrous Team",936.75,[]],["SAF Lakers de Hinson",799.25,[]],13],[["JAU BENGALS",727.25,[]],["Houston Foguetes",1225.25,[]],14],[["CLEVAND LAKERS MIAMI ",936,[]],["Mavericks Dallas Kings",842,[]],15],[["Space City Br",924,[]],["Sociedade Esportiva Utah Jazz",1027.25,[]],16]],"3":[[["CLEVAND LAKERS MIAMI ",831.25,[]],["Space City Br",841.75,[]],17],[["SAF BLAKE HINSON",880.5,[]],["Baltimore Bogaloos",1158,[]],18],[["Jung vai te aniquilar ",1010.75,[]],["Matheus's das Montanhans Team",1285.75,[]],19],[["Marcus's Monstrous Team",853.25,[]],["JAU BENGALS",824,[]],20],[["IBS Basketball Team",960.75,[]],["Everglades Gators",1123,[]],21],[["Mavericks Dallas Kings",910,[]],["Sociedade Esportiva Utah Jazz",1163.75,[]],22],[["Houston Lunar Fury",986.75,[]],["Gigantes da Colina",975,[]],23],[["SAF Lakers de Hinson",795.25,[]],["Houston Foguetes",1124.75,[]],24]],"4":[[["CLEVAND LAKERS MIAMI ",830.25,[]],["Matheus's das Montanhans Team",1266.25,[]],25],[["Mavericks Dallas Kings",956.75,[]],["SAF BLAKE HINSON",965.25,[]],26],[["Houston Foguetes",1302.25,[]],["IBS Basketball Team",965.5,[]],27],[["JAU BENGALS",1229,[]],["Gigantes da Colina",1129.25,[]],28],[["SAF Lakers de Hinson",879.75,[]],["Everglades Gators",1065,[]],29],[["Marcus's Monstrous Team",1031.25,[]],["Houston Lunar Fury",1087.75,[]],30],[["Sociedade Esportiva Utah Jazz",1088.5,[]],["Baltimore Bogaloos",1154.5,[]],31],[["Jung vai te aniquilar ",1168.75,[]],["Space City Br",937.75,[]],32]],"5":[[["Gigantes da Colina",929.25,[]],["Houston Foguetes",1232,[]],33],[["Marcus's Monstrous Team",1059.25,[]],["Everglades Gators",1208.5,[]],34],[["Space City Br",900,[]],["Baltimore Bogaloos",1197.5,[]],35],[["Sociedade Esportiva Utah Jazz",1089.75,[]],["Jung vai te aniquilar ",1015.75,[]],36],[["Mavericks Dallas Kings",1080.25,[]],["Matheus's das Montanhans Team",1075,[]],37],[["IBS Basketball Team",981.75,[]],["JAU BENGALS",1112.75,[]],38],[["Houston Lunar Fury",954,[]],["SAF Lakers de Hinson",842.5,[]],39],[["SAF BLAKE HINSON",1015.25,[]],["CLEVAND LAKERS MIAMI ",719.75,[]],40]],"6":[[["Sociedade Esportiva Utah Jazz",943.25,[]],["Gigantes da Colina",892,[]],41],[["JAU BENGALS",999.25,[]],["Baltimore Bogaloos",1074,[]],42],[["CLEVAND LAKERS MIAMI ",425.25,[]],["Everglades Gators",1007.25,[]],43],[["IBS Basketball Team",1006.25,[]],["Space City Br",761.75,[]],44],[["SAF BLAKE HINSON",831.25,[]],["Marcus's Monstrous Team",913.75,[]],45],[["Houston Lunar Fury",1158.25,[]],["Mavericks Dallas Kings",902.25,[]],46],[["Houston Foguetes",1191,[]],["Jung vai te aniquilar ",985.75,[]],47],[["SAF Lakers de Hinson",1016,[]],["Matheus's das Montanhans Team",936.5,[]],48]],"7":[[["CLEVAND LAKERS MIAMI ",557.25,[]],["Houston Lunar Fury",806.5,[]],49],[["Marcus's Monstrous Team",753,[]],["Matheus's das Montanhans Team",1298.25,[]],50],[["Jung vai te aniquilar ",847,[]],["JAU BENGALS",1070.5,[]],51],[["IBS Basketball Team",881.25,[]],["Sociedade Esportiva Utah Jazz",825.75,[]],52],[["SAF BLAKE HINSON",689,[]],["SAF Lakers de Hinson",866.25,[]],53],[["Gigantes da Colina",623.5,[]],["Space City Br",656.25,[]],54],[["Houston Foguetes",1043,[]],["Baltimore Bogaloos",779.75,[]],55],[["Mavericks Dallas Kings",822.5,[]],["Everglades Gators",1015,[]],56]]}},"Bravo":{"rodadas":{"1":[[["Knicks Brazil",737.5,[]],["Belem Belhells",794.5,[]],1],[["Jayson Tatum FC",745.75,[]],["Gabriel's Great Team",837.75,[]],2],[["Klappoth Team",922,[]],["New Camp T-Wolves",972.25,[]],3],[["BAHIA BENGALS",704,[]],["Midas Touch ",720,[]],4],[["Danilojmm ",932.75,[]],["Carlos's Competitive Team",940.5,[]],5],[["Brick Squad",752.25,[]],["Utah Jazz Brasil ",646.75,[]],6],[["NW team",887,[]],["Toumani Buckets",949.75,[]],7],[["Seattle SuperSonics",847.75,[]],["Alvaro's Angry Team",687,[]],8]],"2":[[["Danilojmm ",950.25,[]],["Gabriel's Great Team",789.25,[]],9],[["Toumani Buckets",1058.5,[]],["BAHIA BENGALS",681.25,[]],10],[["Belem Belhells",846.5,[]],["Klappoth Team",1160.75,[]],11],[["Jayson Tatum FC",912,[]],["Carlos's Competitive Team",915.75,[]],12],[["Alvaro's Angry Team",839.75,[]],["Utah Jazz Brasil ",867.75,[]],13],[["Seattle SuperSonics",643,[]],["Brick Squad",1033.75,[]],14],[["New Camp T-Wolves",968,[]],["Knicks Brazil",810.75,[]],15],[["Midas Touch ",1126.25,[]],["NW team",924,[]],16]],"3":[[["Brick Squad",1008.25,[]],["Alvaro's Angry Team",1152.25,[]],17],[["Danilojmm ",899.25,[]],["Jayson Tatum FC",830,[]],18],[["Midas Touch ",899.25,[]],["Toumani Buckets",1193.5,[]],19],[["Carlos's Competitive Team",811.5,[]],["Gabriel's Great Team",914.5,[]],20],[["BAHIA BENGALS",547,[]],["NW team",861.75,[]],21],[["Belem Belhells",815.75,[]],["New Camp T-Wolves",742.5,[]],22],[["Utah Jazz Brasil ",765.75,[]],["Seattle SuperSonics",1085.5,[]],23],[["Knicks Brazil",1014.5,[]],["Klappoth Team",1026.75,[]],24]],"4":[[["Carlos's Competitive Team",914.5,[]],["Knicks Brazil",945,[]],25],[["Midas Touch ",1240.25,[]],["Alvaro's Angry Team",924.25,[]],26],[["Utah Jazz Brasil ",954.5,[]],["NW team",896,[]],27],[["Jayson Tatum FC",871.25,[]],["New Camp T-Wolves",1027.75,[]],28],[["Danilojmm ",1088,[]],["Belem Belhells",1104.75,[]],29],[["BAHIA BENGALS",414.5,[]],["Seattle SuperSonics",1132.25,[]],30],[["Klappoth Team",1157,[]],["Gabriel's Great Team",1012,[]],31],[["Brick Squad",1026.5,[]],["Toumani Buckets",1193.5,[]],32]],"5":[[["Midas Touch ",1127.75,[]],["Utah Jazz Brasil ",910.25,[]],33],[["BAHIA BENGALS",591.25,[]],["Brick Squad",937.75,[]],34],[["Jayson Tatum FC",954.25,[]],["Knicks Brazil",1018,[]],35],[["NW team",748.25,[]],["Alvaro's Angry Team",1002.5,[]],36],[["Danilojmm ",1015,[]],["Klappoth Team",1254,[]],37],[["Belem Belhells",876.25,[]],["Gabriel's Great Team",961.25,[]],38],[["New Camp T-Wolves",963.5,[]],["Carlos's Competitive Team",759,[]],39],[["Toumani Buckets",1306.75,[]],["Seattle SuperSonics",1063.5,[]],40]],"6":[[["Midas Touch ",998.5,[]],["Knicks Brazil",903.5,[]],41],[["NW team",750.25,[]],["New Camp T-Wolves",863.75,[]],42],[["Toumani Buckets",1099.75,[]],["Klappoth Team",996.75,[]],43],[["Gabriel's Great Team",837.75,[]],["Brick Squad",780,[]],44],[["Danilojmm ",965.75,[]],["Seattle SuperSonics",870.25,[]],45],[["Jayson Tatum FC",1131.25,[]],["Utah Jazz Brasil ",761.5,[]],46],[["BAHIA BENGALS",704.25,[]],["Belem Belhells",1078,[]],47],[["Alvaro's Angry Team",824,[]],["Carlos's Competitive Team",415.25,[]],48]],"7":[[["Klappoth Team",903.5,[]],["BAHIA BENGALS",487.25,[]],49],[["Danilojmm ",814.5,[]],["Brick Squad",946,[]],50],[["Seattle SuperSonics",630,[]],["Gabriel's Great Team",759,[]],51],[["NW team",587.75,[]],["Knicks Brazil",817.25,[]],52],[["Alvaro's Angry Team",761.5,[]],["Jayson Tatum FC",832.25,[]],53],[["New Camp T-Wolves",1011.75,[]],["Midas Touch ",917.75,[]],54],[["Carlos's Competitive Team",721,[]],["Utah Jazz Brasil ",803.75,[]],55],[["Toumani Buckets",1025.5,[]],["Belem Belhells",921,[]],56]]}},"Charlie":{"rodadas":{"1":[[["STARS TEAM",964.75,[]],["New York RS ",521.25,[]],1],[["White River Pirates",583.75,[]],["Rio City Baska",916.75,[]],2],[["Sixers Team",898.75,[]],["Partizan Beaga",889.75,[]],3],[["Decapitated Bat Head",734,[]],["Team Ganei",578.5,[]],4],[["Northern Scorpion ",800.5,[]],["SAF BlakeLago",515.25,[]],5],[["Slim Reaper",958.5,[]],["Canela Preta",806.25,[]],6],[["Rockets ",881,[]],["Rede de AS",667.5,[]],7],[["Rocha Team",770.75,[]],["Shadow Magic",806.25,[]],8]],"2":[[["SAF BlakeLago",952.5,[]],["Slim Reaper",1014.25,[]],9],[["Canela Preta",902.5,[]],["Northern Scorpion ",991.5,[]],10],[["STARS TEAM",1252.75,[]],["Rockets ",1065.5,[]],11],[["Rede de AS",805.75,[]],["New York RS ",720.25,[]],12],[["Rocha Team",1148.75,[]],["Team Ganei",770.75,[]],13],[["Shadow Magic",1183.25,[]],["Decapitated Bat Head",881,[]],14],[["Partizan Beaga",723.25,[]],["Rio City Baska",693.75,[]],15],[["Sixers Team",987.25,[]],["White River Pirates",638.5,[]],16]],"3":[[["Rio City Baska",791,[]],["Sixers Team",1043,[]],17],[["White River Pirates",784.75,[]],["Partizan Beaga",715.25,[]],18],[["Northern Scorpion ",1184,[]],["Slim Reaper",1020.25,[]],19],[["SAF BlakeLago",1141.75,[]],["Canela Preta",987.5,[]],20],[["Rockets ",968.5,[]],["New York RS ",775.25,[]],21],[["STARS TEAM",1215,[]],["Rede de AS",786,[]],22],[["Team Ganei",656,[]],["Shadow Magic",914.5,[]],23],[["Rocha Team",943.5,[]],["Decapitated Bat Head",951.25,[]],24]],"4":[[["Team Ganei",1148,[]],["STARS TEAM",1197,[]],25],[["Rio City Baska",995.5,[]],["Slim Reaper",1036.5,[]],26],[["SAF BlakeLago",1005.25,[]],["Partizan Beaga",871,[]],27],[["Rocha Team",1067,[]],["Rockets ",1080.75,[]],28],[["Shadow Magic",924.5,[]],["Rede de AS",488.75,[]],29],[["Northern Scorpion ",990.75,[]],["Sixers Team",949,[]],30],[["White River Pirates",1103.25,[]],["Canela Preta",888.25,[]],31],[["Decapitated Bat Head",1051.5,[]],["New York RS ",927.75,[]],32]],"5":[[["Sixers Team",863.5,[]],["Canela Preta",954,[]],33],[["Team Ganei",1174.25,[]],["Rockets ",1006.25,[]],34],[["SAF BlakeLago",918,[]],["Rio City Baska",988.75,[]],35],[["New York RS ",709,[]],["Shadow Magic",1158.5,[]],36],[["Northern Scorpion ",1127.25,[]],["White River Pirates",959.25,[]],37],[["STARS TEAM",1170.75,[]],["Rocha Team",1173.75,[]],38],[["Rede de AS",877.75,[]],["Decapitated Bat Head",1129,[]],39],[["Slim Reaper",1171,[]],["Partizan Beaga",795.25,[]],40]],"6":[[["Decapitated Bat Head",819.5,[]],["Canela Preta",924.75,[]],41],[["Sixers Team",786,[]],["New York RS ",485.5,[]],42],[["Rio City Baska",766.75,[]],["STARS TEAM",1086.5,[]],43],[["Rocha Team",1100.75,[]],["SAF BlakeLago",944,[]],44],[["Slim Reaper",958.5,[]],["Team Ganei",944.5,[]],45],[["Partizan Beaga",868.75,[]],["Rockets ",1122.5,[]],46],[["Rede de AS",794.25,[]],["White River Pirates",802.25,[]],47],[["Northern Scorpion ",915.25,[]],["Shadow Magic",930.5,[]],48]],"7":[[["Sixers Team",780.25,[]],["Rede de AS",689,[]],49],[["Rocha Team",1002.75,[]],["Slim Reaper",853.75,[]],50],[["Northern Scorpion ",900.25,[]],["Decapitated Bat Head",907.75,[]],51],[["Team Ganei",827.75,[]],["SAF BlakeLago",1018.5,[]],52],[["Partizan Beaga",699.75,[]],["STARS TEAM",839.25,[]],53],[["Canela Preta",675,[]],["Shadow Magic",585.75,[]],54],[["Rockets ",862,[]],["Rio City Baska",780,[]],55],[["New York RS ",442,[]],["White River Pirates",903.75,[]],56]]}}}};
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=n=>n.toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2});
+const nomes=Object.keys(DATA.divisoes);
+const rodadasDe=d=>Object.keys(DATA.divisoes[d].rodadas).map(Number).sort((a,b)=>a-b);
+let div=nomes[0],rod=1;
+
+function lerHash(){
+  const [d,r]=location.hash.slice(1).split("-");
+  div=DATA.divisoes[d]?d:nomes[0];
+  const rs=rodadasDe(div);
+  rod=rs.includes(+r)?+r:rs[rs.length-1];
+}
+function ir(d,r){location.hash=d+"-"+r}
+
+function tabela(d,r){
+  const t={};
+  const get=n=>t[n]||(t[n]={n,v:0,d:0,e:0,pf:0});
+  for(const k of rodadasDe(d)){
+    if(k>r)break;
+    for(const m of DATA.divisoes[d].rodadas[k]){
+      const a=get(m[0][0]),b=get(m[1][0]);
+      a.pf+=m[0][1];b.pf+=m[1][1];
+      if(m[0][1]>m[1][1]){a.v++;b.d++}
+      else if(m[0][1]<m[1][1]){b.v++;a.d++}
+      else{a.e++;b.e++}
+    }
+  }
+  return Object.values(t).sort((x,y)=>y.v-x.v||y.pf-x.pf);
+}
+
+function render(){
+  $("#atualizado").textContent="Atualizado em "+DATA.atualizado;
+  $("#divs").innerHTML=nomes.map(d=>`<button class="${d===div?"on":""}" data-d="${esc(d)}">${esc(d)}</button>`).join("");
+  $("#rodadas").innerHTML=rodadasDe(div).map(r=>`<button class="${r===rod?"on":""}" data-r="${r}">Rodada ${r}</button>`).join("");
+  $("#tClass").textContent="Classificação após a rodada "+rod;
+  $("#tab").innerHTML="<thead><tr><th>#</th><th>Time</th><th>V</th><th>D</th><th>E</th><th>Pontos</th></tr></thead><tbody>"+
+    tabela(div,rod).map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.n)}</td><td>${x.v}</td><td>${x.d}</td><td>${x.e}</td><td>${fmt(x.pf)}</td></tr>`).join("")+"</tbody>";
+  $("#tConf").textContent="Confrontos da rodada "+rod;
+  $("#conf").innerHTML=DATA.divisoes[div].rodadas[rod].map(m=>`<article class="jogo">`+
+    m.map((t,i)=>{
+      const venc=t[1]>m[1-i][1];
+      return `<div class="lado${venc?" venc":""}"><div class="linha"><span class="nome">${esc(t[0])}</span><span class="pts">${fmt(t[1])}</span></div><ul>`+
+        t[2].map(j=>`<li><span>${esc(j[0])}</span><span>${fmt(j[1])}</span></li>`).join("")+`</ul></div>`;
+    }).join("")+`</article>`).join("");
+}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");
+  if(!b)return;
+  if(b.dataset.d)ir(b.dataset.d,rodadasDe(b.dataset.d).pop());
+  else if(b.dataset.r)ir(div,b.dataset.r);
+});
+window.addEventListener("hashchange",()=>{lerHash();render()});
+lerHash();render();
+</script>
+</body>
+</html>
